@@ -1,7 +1,7 @@
 USING:
     grouping
     kernel
-    math
+    math math.order
     sequences
     sorting
     strings
@@ -29,3 +29,15 @@ IN: scratchpad
 
 : part-two ( program -- n )
     rearrange part-one ;
+
+
+! Alternative, mathematical solution to Part Two.
+
+: lost-steps ( program -- n )
+    [ "rvbgyo" index ] [ max ] map-reduce ;
+
+: maximum-distance ( program -- n )
+    length 6 * ;
+
+: part-two-mathy ( program -- n )
+    [ maximum-distance ] [ lost-steps ] bi - ;
