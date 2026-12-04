@@ -1,6 +1,7 @@
 USING:
     arrays
     fry
+    hash-sets
     io.files io.encodings.utf8
     kernel
     math math.combinatorics math.vectors
@@ -54,7 +55,7 @@ IN: scratchpad
     2 all-combinations ;
 
 : pair-vector ( point-pair -- vec )
-    first2 [ swap - ] 2map ;
+    first2 swap v- ;
 
 : valid-pair-vector? ( vec -- ? )
     first2 [ 0 > ] [ 0 >= ] bi* and ;
@@ -66,7 +67,7 @@ IN: scratchpad
     rotate-vector [ v+ ] curry map ;
 
 : points-exist? ( all-points search-points -- ? )
-    swap [ in? ] curry [ and ] map-reduce ;
+    swap subset? ;
 
 : is-square? ( points point-pair -- ? )
     dup pair-vector
@@ -76,8 +77,8 @@ IN: scratchpad
     if ;
 
 : count-all-squares ( points -- n )
-    [ pairs ] keep
-    [ swap is-square? ] curry count ;
+    dup >hash-set '[ _ swap is-square? ]
+    2 swap count-combinations ;
 
 
 ! Main
