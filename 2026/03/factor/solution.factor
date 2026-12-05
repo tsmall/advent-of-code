@@ -5,6 +5,7 @@ USING:
     io.files io.encodings.utf8
     kernel
     math math.combinatorics math.vectors
+    namespaces
     sequences sequences.extras
     sets
     splitting
@@ -21,44 +22,29 @@ IN: scratchpad
 : parse-map ( str -- rows )
     split-lines [ tree-xs ] map ;
 
-
-! Part 1 Iterative Implementation
-
-: distance ( x-pair -- d )
-    first2 - abs ;
-
-: square-exists? ( rows row-num x-pair -- ? )
-    dup distance swapd + rot ?nth subset? ;
-
-: x-pairs ( xs -- pairs )
-    members 2 all-combinations ;
-
-: count-row-squares ( rows row-num -- n )
-    [ swap nth x-pairs ] 2keep
-    '[ _ _ rot square-exists? ] count ;
-
-: count-squares ( rows -- n )
-    [ length <iota> ] keep
-    [ swap count-row-squares ] curry map-sum ;
-
-
-! TODO: Part 1 Set Implementation
-
-
-! Part 2 Implementation
-
 : parse-map-points ( str -- points )
     parse-map
     [ '[ _ 2array ] map ] map-index concat ;
+
+
+! Logic
+
+SYMBOL: vector-predicate
+
+: grid-aligned? ( vec -- ? )
+    first2 [ 0 > ] [ zero? ] bi* and ;
+
+: any-rotation? ( vec -- ? )
+    first2 [ 0 > ] [ 0 >= ] bi* and ;
+
+: valid-pair-vector? ( vec -- ? )
+    vector-predicate get call( vec -- ? ) ;
 
 : pairs ( points -- point-pairs )
     2 all-combinations ;
 
 : pair-vector ( point-pair -- vec )
     first2 swap v- ;
-
-: valid-pair-vector? ( vec -- ? )
-    first2 [ 0 > ] [ 0 >= ] bi* and ;
 
 : rotate-vector ( vec -- vec-90 )
     first2 neg swap 2array ;
@@ -83,8 +69,14 @@ IN: scratchpad
 
 ! Main
 
+: run ( path pred -- n )
+    [ utf8 file-contents ] dip
+    vector-predicate
+    [ parse-map-points count-all-squares ]
+    with-variable ;
+
 : part-one ( path -- n )
-    utf8 file-contents parse-map count-squares ;
+    [ grid-aligned? ] run ;
 
 : part-two ( path -- n )
-    utf8 file-contents parse-map-points count-all-squares ;
+    [ any-rotation? ] run ;
