@@ -64,6 +64,11 @@ IN: scratchpad
     over diff
     [ union ] keep ;
 
+: push-three-buttons ( buttons -- numbers )
+    HS{ 0 } { 0 } rot
+    3 [ [ search-step ] keep ] times
+    2drop ;
+
 : find-possible-numbers ( buttons -- numbers )
     HS{ 0 } { 0 } rot
     [ over null? not ]
@@ -72,21 +77,13 @@ IN: scratchpad
 
 ! Main Logic -------------------------------------------------------------------
 
-: possible-button-sequences ( buttons -- buttons' )
-    [ swap all-selections ] curry
-    { 1 2 3 } swap map concat ;
-
-: run-buttons ( buttons -- n )
-    0 [ call( n -- n' ) ] reduce ;
-
 : read-buttons ( path -- buttons )
     utf8 file-contents parse-buttons ;
 
 : part-one ( path -- n )
     read-buttons
-    possible-button-sequences
-    [ run-buttons ] map
-    >hash-set members sum ;
+    push-three-buttons
+    members sum ;
 
 : part-two ( path -- n )
     read-buttons
